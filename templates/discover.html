@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% from 'cards.html' import card, styles %}
+{% block title %}The project studio{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block main_class %}home-main{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}">
+<script type="module" src="{{ url_for('static', filename='studio.js') }}"></script>
+{% endblock %}
+{% block body %}
+<section class="studio-track" aria-labelledby="studio-title" data-studio>
+ <div class="studio-stage">
+  <p class="sr-only">
+   The studio displays {% if featured %}the {{ featured.title }} listing from {{ featured.organization }}, {% endif %}a sample milestone board, and a sample portfolio print.
+  </p>
+  <div class="studio-scene" aria-hidden="true">
+   <div class="studio-camera">
+    <div class="studio-backwall">
+     <span class="studio-backwall-rail"></span>
+    </div>
+    <div class="studio-side studio-side-left"></div>
+    <div class="studio-side studio-side-right"></div>
+    <div class="studio-ceiling"></div>
+    <div class="studio-floor"></div>
+    {% if featured %}
+    <div class="studio-brief">
+     <p class="artifact-label"><span></span>{{ 'Sample project brief' if featured.is_sample else 'Project brief' }}</p>
+     <p class="brief-title">{{ featured.title }}</p>
+     <p class="brief-org">{{ featured.organization }}</p>
+     <p class="brief-summary">{{ featured.summary }}</p>
+     <p class="brief-meta"><span>{{ featured.category }}</span><span>{{ featured.duration }}</span></p>
+    </div>
+    {% endif %}
+    <div class="studio-board">
+     <p class="artifact-label"><span></span>Sample milestone board</p>
+     <ol>
+      <li><span class="milestone-mark done">✓</span> Scope the work</li>
+      <li class="in-progress"><span class="milestone-mark current"></span> Review the draft</li>
+      <li><span class="milestone-mark"></span> Submit the final work</li>
+     </ol>
+    </div>
+    <figure class="studio-portfolio">
+     <div class="portfolio-frame">
+      <img src="{{ url_for('static', filename='studio-map.webp') }}" alt="" width="840" height="560" fetchpriority="high">
+      <div class="portfolio-print">
+       <span>Sample portfolio</span>
+       <strong>Biodiversity atlas</strong>
+       <span class="portfolio-key"><i></i> Survey sites</span>
+      </div>
+     </div>
+     <div class="portfolio-ledge"></div>
+    </figure>
+   </div>
+  </div>
+  <div class="studio-copy shell">
+   <p class="studio-kicker">{{ icon('mark', 16) }} The project studio</p>
+   <h1 id="studio-title">Build real things <span>with real teams.</span></h1>
+   <p class="studio-intro">Students work with real organizations and turn finished projects into portfolio work.</p>
+   <div class="studio-actions">
+    <a class="studio-button studio-primary" href="#projects">Explore projects {{ icon('arrow', 18) }}</a>
+    <a class="studio-button studio-secondary" href="{{ url_for('post_project') if g.user and g.user.role == 'organization' else url_for('auth', mode='register', role='organization') }}">Post a project {{ icon('up', 17) }}</a>
+   </div>
+  </div>
+  <p class="studio-scroll" aria-hidden="true"><span>↓</span> Scroll to discover</p>
+ </div>
+</section>
+
+<section class="discovery home-discovery" id="projects" aria-labelledby="discover-title" tabindex="-1">
+ <div class="shell">
+  <div class="section-header">
+   <div>
+    <h2 id="discover-title">Discover projects</h2>
+    <p data-studio-reveal>Find work that fits your interests and skills.</p>
+   </div>
+   <form class="search home-search" action="{{ url_for('discover', _anchor='projects') }}" method="get" role="search">
+    <label class="sr-only" for="q">Search projects</label>
+    <input id="q" name="q" type="search" maxlength="120" placeholder="Search projects…" value="{{ query }}">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <button type="submit" aria-label="Search projects">{{ icon('search', 19) }}</button>
+   </form>
+  </div>
+  <div class="filter-row">
+   <nav class="filters" aria-label="Project categories">
+    <a {% if not category %}class="chosen" aria-current="true"{% endif %} href="{{ url_for('discover', q=query or none, _anchor='projects') }}">All projects <span>{{ total }}</span></a>
+    {% for item in categories %}
+    <a {% if category == item %}class="chosen" aria-current="true"{% endif %} href="{{ url_for('discover', category=item, q=query or none, _anchor='projects') }}">{{ item }} <span>{{ counts[item] }}</span></a>
+    {% endfor %}
+   </nav>
+   <span class="results">{{ projects|length }} {{ 'project' if projects|length == 1 else 'projects' }}{% if query %} <a href="{{ url_for('discover', category=category or none, _anchor='projects') }}">Clear search</a>{% endif %}</span>
+  </div>
+  {% if projects %}
+  <div class="cards">{% for project in projects %}{{ card(project) }}{% endfor %}</div>
+  {% else %}
+  <div class="panel empty">No projects match your search. <a href="{{ url_for('discover', _anchor='projects') }}">Clear filters</a></div>
+  {% endif %}
+ </div>
+</section>
+
+<section class="home-process" id="how-it-works" aria-labelledby="process-title">
+ <div class="shell process-layout">
+  <div>
+   <h2 id="process-title">How Fieldwork works</h2>
+   <p data-studio-reveal>Take a project from application to portfolio.</p>
+  </div>
+  <ol class="process-steps">
+   <li><h3>Apply to a project</h3><p>Read the organization’s brief and send a note about what you can contribute.</p></li>
+   <li><h3>Join the team</h3><p>When the organization accepts your application and creates the team, you’ll see it in Workspace.</p></li>
+   <li><h3>Complete milestones</h3><p>Work toward the milestones the organization sets and tracks in your project.</p></li>
+   <li><h3>Submit your work</h3><p>Share a deliverable link from the project page and get feedback from the organization.</p></li>
+   <li><h3>Build your portfolio</h3><p>Open Portfolio in Workspace to download your submissions and feedback as an HTML portfolio.</p></li>
+  </ol>
+ </div>
+</section>
+<footer class="footer home-footer"><div class="shell"><a class="brand" href="{{ url_for('discover') }}">fieldwork<span class="brand-period">.</span></a></div></footer>
+{% endblock %}

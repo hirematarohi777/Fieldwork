@@ -1,0 +1,72 @@
+html:has(.register-page){scroll-behavior:auto}
+.register-page{background:#eee6d7;color:#292330}
+.register-page .topbar{background:#faf5ec}
+.register-page .account .button{white-space:nowrap}
+.register-stage{position:relative;isolation:isolate;overflow:clip;background:#dcccba}
+.signup-room{position:absolute;inset:0;perspective:1050px;pointer-events:none}
+.signup-room i{position:absolute}
+.signup-room i:first-child{inset:-18% -14% 0 0;transform:translateZ(-160px);background:repeating-linear-gradient(90deg,transparent 0 153px,#65544725 154px 155px),linear-gradient(136deg,#fff4d8,#ede2cf 56%,#d9c9bd)}
+.signup-room i:nth-child(2){inset:-18% auto 0 0;width:160px;transform-origin:left;transform:rotateY(90deg);background:#d1c0b1}
+.signup-room i:last-child{inset:auto -12% 0 0;height:160px;transform-origin:bottom;transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#72635435 0 1px,transparent 1px 130px),#c7b7a0}
+.register-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,.85fr);align-items:center;gap:clamp(24px,6vw,95px);padding-block:clamp(24px,5vh,66px)}
+.signup-display{min-width:0}
+.signup-label{display:flex;gap:8px;align-items:center;color:#634581;text-transform:uppercase;letter-spacing:.1em;font-weight:800;font-size:12px}
+.signup-display h2{margin-top:12px;max-width:9em;font-size:clamp(38px,5.6vw,78px);line-height:.98;letter-spacing:-.075em}
+.signup-org{margin-top:10px;color:#554754;font-weight:700}
+.signup-board{position:relative;display:grid;grid-template-columns:1.23fr 1fr;align-items:center;gap:12px;margin-top:28px;padding:15px;border:1px solid #ac9b85;background:#dfceb6;box-shadow:0 13px 21px #3a292634,inset 0 0 0 4px #eddfc6}
+.signup-board::before{content:'';position:absolute;inset:auto -8px -9px;height:8px;background:#967b62;border-top:2px solid #bfaa89}
+.signup-board figure{min-width:0;margin:0;padding:6px;background:#fff7e5;box-shadow:2px 4px 8px #3b302f35}
+.signup-board img{display:block;width:100%;height:auto}
+.signup-board figcaption{padding:5px 3px 1px;color:#54493c;font-size:11px;font-weight:700}
+.signup-art{display:grid;min-width:0;align-self:stretch;align-items:center;perspective:520px;color:#382a48;background:#f2e9f5;border:1px solid #ab95ba;padding:11px}
+.signup-art>div{grid-area:1/1;min-width:0}
+.artifact-caption{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid #c1abc9;padding-bottom:4px}
+.signup-art h3{font-size:clamp(15px,1.5vw,21px);letter-spacing:-.04em;margin-top:6px}
+.signup-art h3+p{font-size:12px;line-height:1.3;margin-top:4px}
+.art-organization{visibility:hidden}
+.organization-name{display:none}
+.register-grid:has([value="organization"]:checked) .art-student{visibility:hidden}
+.register-grid:has([value="organization"]:checked) .art-organization{visibility:visible}
+.register-grid:has([value="organization"]:checked) .student-name{display:none}
+.register-grid:has([value="organization"]:checked) .organization-name{display:inline}
+.register-panel{min-width:0;background:#f7efe1;padding:clamp(20px,3.4vw,44px);box-shadow:0 17px 40px #49382532,inset 0 4px #a68cc7}
+.panel-intro h1{font-size:clamp(31px,3.45vw,50px);letter-spacing:-.07em;line-height:1.02;max-width:12em}
+.role-fieldset{padding:0;margin:18px 0 12px;border:0;min-width:0}
+.role-fieldset legend,.field-group label{display:block;font-weight:800;margin-bottom:5px}
+.role-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.role-card{display:flex;gap:6px;padding:8px;align-items:start;cursor:pointer;border:1px solid #a898aa;border-radius:5px;background:#fffaf2}
+.role-card:has(:checked){border-color:#705294;background:#eee2f1}
+.role-card:has(:focus-visible){outline:3px solid #946cec;outline-offset:2px}
+.role-card input{accent-color:#604189;flex:0 0 auto;margin:4px 0 0}
+.role-title,.role-desc{display:block}
+.role-title{font-weight:800;font-size:14px}
+.role-desc{font-size:12px;line-height:1.25;margin-top:3px;color:#584c60}
+.field-group{margin-bottom:11px}
+.field-group input{display:block;width:100%;height:44px;border:1px solid #a597a3;border-radius:5px;color:#28212b;background:#fffaf2;font-size:16px;padding:8px 11px}
+.password-wrap{position:relative}
+.password-wrap:has(button:not([hidden])) input{padding-right:66px}
+.password-toggle{position:absolute;right:1px;top:0;height:44px;min-width:60px;color:#573c7f;font-weight:800;border:0;background:transparent}
+.password-toggle:hover{background:#eee2f0}
+.password-req{margin-top:4px;font-size:13px;color:#5c5360}
+.field-error,.form-alert{margin-top:4px;font-size:13px;color:#842939;font-weight:700}
+.field-error:empty{display:none}
+.field-group input[aria-invalid=true]{border-color:#a53e50}
+.register-panel .register-submit{width:100%;min-height:46px;border-radius:5px;background:#604189}
+.register-panel .register-submit:hover{background:#4b316e;transform:none}
+.auth-switch{margin-top:12px;font-size:14px}
+.auth-switch a{color:#573c7f;font-weight:800}
+.register-page .dock{position:relative;inset:auto;transform:none;width:max-content;margin:12px auto 16px}
+@media(max-width:690px){
+  .register-page .topbar{position:relative}
+  .register-page .top-inner,.register-page .account{gap:8px}
+  .register-page .account .button{padding-inline:9px}
+  .register-page .account .button svg,.signup-org,.signup-board figcaption{display:none}
+  .register-grid{grid-template-columns:minmax(0,1fr);gap:13px;padding-block:13px}
+  .signup-display{padding-inline:5px}
+  .signup-display h2{font-size:23px;margin-top:4px;max-width:none}
+  .signup-board{margin-top:6px;padding:7px;gap:6px;grid-template-columns:.72fr 1fr}
+  .signup-board img{height:57px;object-fit:cover}
+  .signup-art{padding:5px}
+  .signup-art h3{font-size:13px;margin-top:4px}
+  .signup-art h3+p{font-size:10px;margin-top:1px}
+}

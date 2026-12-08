@@ -1,0 +1,13 @@
+{% from 'base.html' import icon %}
+{% set styles = {'Design':('design','lilac'),'Development':('code','blue'),'Research':('research','mint'),'Social Impact':('heart','peach')} %}
+{% macro card(project) %}
+<article class="project-card reveal">
+ {% set glyph, tone = styles[project.category] %}
+ <div class="card-top"><span class="category-icon {{ tone }}">{{ icon(glyph, 22) }}</span><span class="category-label {{ tone }}">{{ project.category }}</span></div>
+ <p class="organization">{{ project.organization }}</p>
+ <h3><a href="{{ url_for('project_detail',pid=project.id) }}">{{ project.title }}</a></h3>
+ <p class="description">{{ project.summary }}</p>
+ <div class="tags">{% for tag in project.skills.split(',')[:4] %}<span>{{ tag.strip() }}</span>{% endfor %}</div>
+ <div class="card-bottom"><span>{{ icon('clock',16) }} {{ project.duration }}</span><a href="{{ url_for('project_detail',pid=project.id) }}" aria-label="View {{ project.title }}">{{ icon('up',19) }}</a></div>
+</article>
+{% endmacro %}

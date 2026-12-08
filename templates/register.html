@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block body_class %}register-page{% endblock %}
+{% block main_class %}register-main{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='signup-studio.css') }}">
+<script type="module" src="{{ url_for('static', filename='signup-studio.js') }}"></script>
+{% endblock %}
+{% block body %}
+{% set errors = errors|default({}) %}
+<section class="register-stage" aria-labelledby="register-heading">
+ <div class="signup-room" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="shell register-grid">
+  <aside class="signup-display" aria-label="A sample Fieldwork project">
+   <p class="signup-label">{{ icon('mark',17) }} Sample project brief</p>
+   <h2>Map Urban Biodiversity</h2>
+   <p class="signup-org">Urban Ecology Collective</p>
+   <div class="signup-board">
+    <figure><img src="{{ url_for('static', filename='studio-map.webp') }}" width="840" height="560" alt="Illustrated survey map of a riverside neighborhood"><figcaption>Neighborhood survey map</figcaption></figure>
+    <div class="signup-art">
+     <div class="art-student"><p class="artifact-caption">Sample portfolio entry</p><h3>Biodiversity atlas</h3><p>Mapped local habitat and documented survey findings.</p></div>
+     <div class="art-organization"><p class="artifact-caption">Sample team workspace</p><h3>Applicants</h3><p>Review applications and invite students.</p><h3>Milestones</h3><p>Survey sites · Review draft · Deliver atlas</p></div>
+    </div>
+   </div>
+  </aside>
+
+  <div class="register-panel-wrap" data-animate-in>
+   <div class="register-panel">
+    <div class="panel-intro">
+     <h1 id="register-heading">Create your Fieldwork account</h1>
+    </div>
+
+    {% if error %}
+    <div class="form-alert" role="alert" aria-live="assertive">{{ error }}</div>
+    {% endif %}
+
+    <form class="register-form" method="post" action="{{ url_for('auth', mode='register') }}" data-register-form>
+     {{ csrf() }}
+
+     <fieldset class="role-fieldset">
+      <legend>Account type</legend>
+      <div class="role-options">
+       <label class="role-card">
+        <input type="radio" name="role" value="student" {% if form_values.role == 'student' %}checked{% endif %} required>
+        <span class="role-content">
+         <span class="role-head">
+          <span class="role-title">Student</span>
+          <span class="role-check" aria-hidden="true"></span>
+         </span>
+          <span class="role-desc">Find a project and build your portfolio.</span>
+        </span>
+       </label>
+
+       <label class="role-card">
+        <input type="radio" name="role" value="organization" {% if form_values.role == 'organization' %}checked{% endif %} required>
+        <span class="role-content">
+         <span class="role-head">
+          <span class="role-title">Organization</span>
+          <span class="role-check" aria-hidden="true"></span>
+         </span>
+          <span class="role-desc">Post a project and build your team.</span>
+        </span>
+       </label>
+      </div>
+      <p class="field-error" id="role-error" role="alert">{{ errors.get('role', '') }}</p>
+     </fieldset>
+
+     <div class="field-group">
+      <label for="reg-name"><span class="student-name">Full name</span><span class="organization-name">Organization name</span></label>
+      <input
+       id="reg-name"
+       name="name"
+       type="text"
+       required
+       maxlength="80"
+       autocomplete="{{ 'organization' if form_values.role == 'organization' else 'name' }}"
+       value="{{ form_values.name }}"
+       {% if errors.get('name') %}aria-invalid="true"{% endif %}
+       aria-describedby="name-error">
+      <p class="field-error" id="name-error" role="alert">{{ errors.get('name', '') }}</p>
+     </div>
+
+     <div class="field-group">
+      <label for="reg-email">Email address</label>
+      <input
+       id="reg-email"
+       name="email"
+       type="email"
+       required
+       maxlength="254"
+       autocomplete="email"
+       inputmode="email"
+       value="{{ form_values.email }}"
+       placeholder="you@example.com"
+       {% if errors.get('email') %}aria-invalid="true"{% endif %}
+       aria-describedby="email-error">
+      <p class="field-error" id="email-error" role="alert">{{ errors.get('email', '') }}</p>
+     </div>
+
+     <div class="field-group">
+      <label for="reg-password">Password</label>
+      <div class="password-wrap">
+       <input
+        id="reg-password"
+        name="password"
+        type="password"
+        required
+        minlength="8"
+        maxlength="128"
+        autocomplete="new-password"
+        {% if errors.get('password') %}aria-invalid="true"{% endif %}
+        aria-describedby="password-req password-error">
+       <button
+        type="button"
+        class="password-toggle"
+        id="toggle-password"
+        aria-controls="reg-password"
+        aria-label="Show password"
+        hidden>Show</button>
+      </div>
+      <div class="password-req" id="password-req">
+       Use 8–128 characters.
+      </div>
+      <p class="field-error" id="password-error" role="alert">{{ errors.get('password', '') }}</p>
+     </div>
+
+     <button type="submit" class="button primary register-submit">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth', mode='login') }}">Log in</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Your profile{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+{% block main_class %}shell profile-main{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+<script type="module" src="{{ url_for('static', filename='profile.js') }}"></script>
+{% endblock %}
+{% block body %}
+{% set destination = url_for('organization', uid=g.user.id) if org else url_for('portfolio') %}
+{% set destination_title = 'Public profile' if org else 'Portfolio' %}
+{% set bio_label = 'Description' if org else 'Bio' %}
+{% set skills_label = 'Focus areas' if org else 'Skills' %}
+{% set descriptions = {'name': 'Organization name' if org else 'Full name', 'bio': bio_label, 'skills': skills_label} %}
+<header class="profile-heading">
+ <h1>Your profile</h1>
+ <p>{{ 'Shape how students see your organization.' if org else 'Tell project teams about yourself and the work you want to do.' }}</p>
+</header>
+<div class="profile-workbench">
+ <section class="profile-editor" aria-labelledby="editor-heading">
+  <h2 id="editor-heading">Edit profile</h2>
+  <p class="profile-visibility">{{ 'These details appear on your public organization profile. Your name also appears on your project listings.' if org else 'Organizations you apply to see these details. Your name, bio, and skills also appear in your portfolio.' }}</p>
+  <form class="profile-form" data-persisted='{{ dict(name=g.user.name, bio=g.user.bio, skills=g.user.skills)|tojson }}' method="post" action="{{ url_for('profile') }}">
+   {{ csrf() }}
+   {% for key, limit in [('name', 80), ('bio', 1500), ('skills', 320)] %}
+    <div class="profile-field">
+     <label for="profile-{{ key }}">{{ descriptions[key] }}</label>
+     {% if key == 'bio' %}
+      <textarea id="profile-bio" name="bio" maxlength="{{ limit }}" rows="5" aria-describedby="profile-bio-error"{% if errors.get(key) %} aria-invalid="true"{% endif %}>{{ values[key] }}</textarea>
+     {% else %}
+      <input id="profile-{{ key }}" name="{{ key }}" maxlength="{{ limit }}" value="{{ values[key] }}" aria-describedby="profile-{{ key }}-error{% if key == 'skills' %} profile-skills-hint{% endif %}"{% if key == 'name' %} required{% endif %}{% if errors.get(key) %} aria-invalid="true"{% endif %}>
+     {% endif %}
+     {% if key == 'skills' %}<p id="profile-skills-hint">Separate entries with commas.</p>{% endif %}
+     <p class="profile-error" id="profile-{{ key }}-error">{{ errors.get(key, '') }}</p>
+    </div>
+   {% endfor %}
+   <div class="profile-save-row">
+    <button class="profile-save" type="submit" aria-label="Save profile" data-state="idle">
+     <span aria-hidden="true" data-save-label>Save profile</span>
+     <span class="profile-equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
+     <span class="profile-check" aria-hidden="true">✓</span>
+    </button>
+    <p id="profile-save-status" class="profile-save-status" role="status">{{ errors.get('save', 'Check the marked fields and try again.' if errors else '') }}</p>
+   </div>
+  </form>
+ </section>
+
+ <section class="profile-preview" aria-labelledby="preview-heading">
+  <div class="profile-preview-head">
+   <h2 id="preview-heading">Profile preview</h2>
+   <a class="profile-preview-link" href="{{ destination }}" data-profile-preview>{{ 'Preview public profile' if org else 'View portfolio' }} {{ icon('up',16) }}</a>
+  </div>
+  <div class="profile-identity" data-profile-reveal>
+   <div class="profile-mark" aria-hidden="true">{{ icon('mark',25) }}</div>
+   <span class="profile-role">{{ 'Organization' if org else 'Student' }}</span>
+   <h3 data-preview-name>{{ values.name or 'Your name' }}</h3>
+  </div>
+  <div class="profile-detail" data-profile-reveal>
+   <h3>{{ bio_label }}</h3>
+   <p data-preview-bio>{{ values.bio or ('Add a description in the editor.' if org else 'Add a bio in the editor.') }}</p>
+   <h3>{{ skills_label }}</h3>
+   <div class="profile-skills" data-preview-skills>
+    {% for tag in values.skills.split(',') if tag.strip() %}<span>{{ tag.strip() }}</span>
+    {% else %}<p>{{ 'Add focus areas in the editor.' if org else 'Add skills in the editor.' }}</p>{% endfor %}
+   </div>
+  </div>
+  <section class="profile-activity" aria-labelledby="activity-heading" data-profile-reveal>
+   <h3 id="activity-heading">{{ 'Posted projects' if org else 'Project activity' }}</h3>
+   {% if projects %}
+    <ul>
+     {% for project in projects[:5] %}
+      <li><a href="{{ url_for('project_detail', pid=project.id) }}" data-profile-nav><strong>{{ project.title }}</strong><span>{{ project.category if org else project.status }} {{ icon('up',15) }}</span></a></li>
+     {% endfor %}
+    </ul>
+    {% if projects|length > 5 %}<a class="profile-secondary" href="{{ url_for('dashboard') }}" data-profile-nav>See all in Workspace {{ icon('arrow',16) }}</a>{% endif %}
+   {% else %}
+    <p>{{ 'Projects you publish will appear here.' if org else 'Projects you apply to will appear here with their status.' }}</p>
+    <a class="profile-secondary" href="{{ url_for('post_project') if org else url_for('discover', _anchor='projects') }}" data-profile-nav>{{ 'Post a project' if org else 'Explore projects' }} {{ icon('arrow',16) }}</a>
+   {% endif %}
+  </section>
+ </section>
+</div>
+<p class="profile-navigation-status" role="status" hidden><i aria-hidden="true"></i><span>Opening page…</span></p>
+<dialog class="profile-dialog" aria-labelledby="profile-dialog-title">
+ <header>
+  <h2 id="profile-dialog-title">{{ destination_title }}</h2>
+  <form method="dialog"><button class="profile-close" type="submit" autofocus>Close</button></form>
+ </header>
+ <div class="profile-dialog-body">
+  <div class="profile-peek-status" role="status" hidden><span class="profile-dot-grid" aria-hidden="true">{% for n in range(9) %}<i></i>{% endfor %}</span><span>Loading preview…</span></div>
+  <div data-profile-peek></div>
+ </div>
+ <footer><a class="profile-secondary" href="{{ destination }}" data-profile-nav>Open {{ destination_title|lower }} {{ icon('up',16) }}</a></footer>
+</dialog>
+{% endblock %}

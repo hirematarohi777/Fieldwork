@@ -1,0 +1,14 @@
+{% from 'base.html' import icon %}
+{% macro quick(title, meta, label='Quick view', modifier='') %}
+<details class="work-quick {{ modifier }}" data-work-quick>
+ <summary data-work-title="{{ title }}">
+  <span><strong>{{ title }}</strong>{% if meta %}<small>{{ meta }}</small>{% endif %}</span>
+  <span class="work-quick-label">{{ label }} {{ icon('up',15) }}</span>
+ </summary>
+ <div class="work-quick-content" data-work-content>{{ caller() }}</div>
+</details>
+{% endmacro %}
+
+{% macro button(text, style='primary') %}
+<button type="submit" class="work-button {{ style }}" data-work-submit>{{ text }}</button>
+{% endmacro %}

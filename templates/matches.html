@@ -1,0 +1,28 @@
+{% extends 'workbench.html' %}
+{% from 'workbench_bits.html' import quick %}
+{% block workbench %}
+<header class="work-header">
+ <div><h1>Project matches</h1><p>Projects are ranked by the skills they share with your profile.</p></div>
+ <a class="work-button {{ 'secondary' if ranked else 'primary' }}" href="{{ url_for('profile') }}">Update skills {{ icon('arrow',17) }}</a>
+</header>
+{% if ranked %}
+<div class="work-grid work-gallery">
+ {% for project, skills in ranked %}
+ <article class="work-match-card" data-work-reveal>
+  <p class="work-kicker">{{ project.category }} · {{ project.duration }}</p>
+  <p class="work-muted">{{ project.organization }}</p>
+  <h2><a href="{{ url_for('project_detail',pid=project.id) }}">{{ project.title }}</a></h2>
+  <p class="work-pre">{{ project.summary }}</p>
+  <div class="work-tags" aria-label="Matching skills">{% for skill in skills %}<span>{{ skill }}</span>{% endfor %}</div>
+  {% call quick('Why this matches', (skills|length|string) ~ (' shared skill' if skills|length == 1 else ' shared skills'), 'View') %}
+   <p>These skills appear in your profile and in the project brief.</p>
+   <div class="work-tags">{% for skill in skills %}<span>{{ skill }}</span>{% endfor %}</div>
+   <a class="work-button primary" href="{{ url_for('project_detail',pid=project.id) }}">Open project {{ icon('arrow',16) }}</a>
+  {% endcall %}
+ </article>
+ {% endfor %}
+</div>
+{% else %}
+<div class="work-empty"><h2>No matches yet</h2><p>Add comma-separated skills to your profile, such as Figma, Python, or GIS. Matches will appear when a project asks for one of those skills.</p><a class="work-link" href="{{ url_for('discover',_anchor='projects') }}">Browse all projects in Discover {{ icon('arrow',16) }}</a></div>
+{% endif %}
+{% endblock %}

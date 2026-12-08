@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'cards.html' import card %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<div class="screen">
+ <header class="screen-heading">
+  <a class="back-link" href="{{ url_for('discover',_anchor='projects') }}">← Discover projects</a>
+  <h1>{{ title }}</h1>
+ </header>
+ {% if page=='organization' %}
+ {% if org.bio or org.skills %}<div class="panel text-block"><p>{{ org.bio }}</p><p>{{ org.skills }}</p></div>{% endif %}
+ <h2>Projects</h2><div class="cards">{% for project in projects %}{{ card(project) }}{% else %}<p>No projects posted yet.</p>{% endfor %}</div>
+ {% elif page=='new' %}
+ <form class="panel narrow" method="post">
+  {{ csrf() }}
+  <label>Project title<input name="title" maxlength="100" required></label>
+  <label>Description<textarea name="summary" maxlength="2200" required></textarea></label>
+  <label>Category<select name="category">{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
+  <label>Skills (comma separated)<input name="skills" maxlength="200" required></label>
+  <label>Duration<input name="duration" maxlength="32" placeholder="4 weeks" required></label>
+  <button class="button primary">Publish project</button>
+ </form>
+ {% elif page=='error' %}<div class="panel"><p>{{ message }}</p><a class="button outline" href="{{ url_for('discover') }}">Return to Discover</a></div>
+ {% endif %}
+</div>
+{% endblock %}

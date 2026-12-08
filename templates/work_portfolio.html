@@ -1,0 +1,35 @@
+{% extends 'workbench.html' %}
+{% from 'workbench_bits.html' import quick %}
+{% block workbench %}
+<header class="work-header">
+ <div><p class="work-kicker">Private portfolio</p><h1>{{ g.user.name }}</h1>
+ {% if g.user.bio %}<p class="work-pre">{{ g.user.bio }}</p>{% endif %}
+ {% if g.user.skills %}<div class="work-tags">{% for skill in g.user.skills.split(',') if skill.strip() %}<span>{{ skill.strip() }}</span>{% endfor %}</div>{% endif %}</div>
+ <a class="work-button {{ 'primary' if submissions else 'secondary' }}" href="{{ url_for('portfolio',download=1) }}">Download HTML {{ icon('arrow',17) }}</a>
+</header>
+<section aria-labelledby="work-gallery-title">
+ <h2 class="work-section-title" id="work-gallery-title">Submitted work</h2>
+ {% if submissions %}
+ <div class="work-grid work-gallery">
+  {% for entry in submissions %}
+  <article class="work-gallery-card" data-work-reveal>
+   <div class="work-card-icon">{{ icon('case',25) }}</div>
+   {% call quick(entry.title, entry.project_title ~ ' · ' ~ entry.organization, 'Preview') %}
+    <p>{{ entry.project_title }} · {{ entry.organization }}</p>
+    {% if entry.feedback %}<h3>Organization feedback</h3><blockquote>{{ entry.feedback }}</blockquote>{% endif %}
+    <div class="work-actions"><a class="work-button primary" href="{{ entry.url }}" rel="noopener noreferrer">Open original deliverable {{ icon('up',16) }}</a>
+    <a class="work-link" href="{{ url_for('project_detail',pid=entry.project) }}">View project {{ icon('arrow',16) }}</a></div>
+   {% endcall %}
+   <div class="work-card-footer">
+    {% if entry.feedback %}<p class="work-feedback"><strong>Feedback</strong> {{ entry.feedback }}</p>
+    {% else %}<p>No feedback yet.</p>{% endif %}
+    <a class="work-link" href="{{ entry.url }}" rel="noopener noreferrer">Original deliverable {{ icon('up',15) }}</a>
+   </div>
+  </article>
+  {% endfor %}
+ </div>
+ {% else %}
+ <div class="work-empty"><h3>No submitted work yet</h3><p>Submit a deliverable from an accepted project to add it to your portfolio.</p><a class="work-button primary" href="{{ url_for('dashboard') }}">Go to Workspace {{ icon('arrow',16) }}</a></div>
+ {% endif %}
+</section>
+{% endblock %}

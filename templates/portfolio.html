@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ g.user.name }} · Portfolio</title>
+<style>body{margin:3rem auto;padding:0 1rem;max-width:44rem;font:1rem/1.6 system-ui;color:#211937;background:#f9f7fd} article{padding:1rem 0;border-top:1px solid #ded7e8}a{color:#5733a8}blockquote{margin-left:0;border-left:3px solid #9869f1;padding-left:1rem;white-space:pre-wrap}</style></head>
+<body><header><h1>{{ g.user.name }}</h1><p>{{ g.user.bio }}</p><p>{{ g.user.skills }}</p></header>
+<main><h2>Project work</h2>{% for entry in submissions %}<article><h3><a href="{{ entry.url }}">{{ entry.title }}</a></h3><p>{{ entry.project_title }} · {{ entry.organization }}</p>{% if entry.feedback %}<blockquote>{{ entry.feedback }}</blockquote>{% endif %}</article>{% else %}<p>No deliverables submitted yet.</p>{% endfor %}</main></body></html>

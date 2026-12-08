@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Welcome back{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block main_class %}login-main{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+<script type="module" src="{{ url_for('static', filename='login.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="login-studio">
+ <div class="login-room" aria-hidden="true">
+  <div class="login-set">
+   <div class="login-wall"></div>
+   <div class="login-side"></div>
+   <div class="login-floor"></div>
+  </div>
+ </div>
+ <div class="shell login-grid">
+  <div class="login-story">
+   <p class="login-studio-title">Your studio<br>is ready.</p>
+   <div class="login-work" aria-hidden="true">
+    <div class="login-brief">
+     <small>Sample project brief</small>
+     <strong>Map Urban Biodiversity</strong>
+     <img src="{{ url_for('static', filename='studio-map.webp') }}" width="840" height="560" alt="">
+    </div>
+    <div class="login-light"></div>
+    <div class="login-lamp"><i></i></div>
+    <div class="login-desk"><div class="login-stack"><span>Field notes</span></div></div>
+   </div>
+  </div>
+  <section class="login-paper" aria-labelledby="login-title">
+   <h1 id="login-title">Welcome back</h1>
+   <p class="login-intro">Pick up where you left off.</p>
+   <form class="login-form" method="post" action="{{ url_for('auth', mode='login') }}">
+    {{ csrf() }}
+    {% if error %}<p class="login-error" id="login-error" role="alert">{{ error }}</p>{% endif %}
+    <label for="login-email">Email</label>
+    <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required value="{{ email }}"{% if error %} aria-describedby="login-error"{% endif %}>
+    <label for="login-password">Password</label>
+    <div class="login-password-wrap">
+     <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required{% if error %} aria-describedby="login-error"{% endif %}>
+     <button type="button" id="login-visibility" aria-controls="login-password" hidden>Show<span class="sr-only"> password</span></button>
+    </div>
+    <button class="button primary login-submit" type="submit">Log in {{ icon('arrow',18) }}</button>
+   </form>
+   <p class="login-register">New to Fieldwork? <a href="{{ url_for('auth', mode='register') }}">Create an account</a></p>
+  </section>
+ </div>
+</div>
+{% endblock %}

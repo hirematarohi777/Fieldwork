@@ -1,0 +1,104 @@
+{% extends 'workbench.html' %}
+{% from 'workbench_bits.html' import quick %}
+{% block workbench %}
+{% set accepted = [] if org else projects|selectattr('status','equalto','Accepted')|list %}
+{% set explore = url_for('discover', _anchor='projects') %}
+{% set next = namespace(url=url_for('post_project') if org else explore, label='Post a project' if org else 'Explore projects', text='Publish a brief to start receiving applications.' if org else 'Find a brief that fits your interests and apply to join the team.') %}
+{% if applications %}
+ {% set next.url = url_for('project_detail', pid=applications[0].project_id, _anchor='applications') %}
+ {% set next.label = 'Review applications' %}
+ {% set next.text = applications[0].student_name ~ ' applied to ' ~ applications[0].project_title ~ '.' %}
+{% elif org and work %}
+ {% set next.url = url_for('project_detail', pid=work[0].project, _anchor='deliverables') %}
+ {% set next.label = 'Review deliverables' %}
+ {% set next.text = work[0].title ~ ' is ready for feedback.' %}
+{% elif milestones %}
+ {% set next.url = url_for('project_detail', pid=milestones[0].project, _anchor='team') %}
+ {% set next.label = 'Open project milestones' %}
+ {% set next.text = milestones[0].title ~ ' is due ' ~ milestones[0].due ~ '.' %}
+{% elif not org and work %}
+ {% set next.url = url_for('portfolio') %}
+ {% set next.label = 'View portfolio feedback' %}
+ {% set next.text = work[0].organization ~ ' left feedback on ' ~ work[0].title ~ '.' %}
+{% elif accepted %}
+ {% set next.url = url_for('project_detail', pid=accepted[0].id) %}
+ {% set next.label = 'Open accepted project' %}
+ {% set next.text = 'Your application to ' ~ accepted[0].title ~ ' was accepted.' %}
+{% endif %}
+<header class="work-header">
+ <div><h1>Your workspace</h1><p>{{ 'Manage the projects and teams you’re building.' if org else 'Track your applications, deadlines, and feedback.' }}</p></div>
+</header>
+<section class="work-next" aria-labelledby="work-next-heading">
+ <div><h2 id="work-next-heading">What’s next</h2><p>{{ next.text }}</p></div>
+ <a class="work-button primary" href="{{ next.url }}">{{ next.label }} {{ icon('arrow',17) }}</a>
+</section>
+<div class="work-grid">
+ <section class="work-panel" data-work-reveal>
+  <header><h2>{{ 'Posted projects' if org else 'Applications' }}</h2></header>
+  <div class="work-panel-body">
+   {% for project in projects %}
+    {% call quick(project.title, project.category if org else project.status) %}
+     <p><strong>{{ 'Category' if org else 'Application status' }}</strong> {{ project.category if org else project.status }}</p>
+     <p>{{ project.summary }}</p>
+     <a class="work-button secondary" href="{{ url_for('project_detail',pid=project.id) }}">Open project {{ icon('arrow',16) }}</a>
+    {% endcall %}
+   {% else %}
+    <p>{{ 'Your published briefs will appear here.' if org else 'Your applications will appear here with their status.' }}</p>
+    <a class="work-link" href="{{ url_for('post_project') if org else explore }}">{{ 'Post your first project' if org else 'Find a project' }} {{ icon('arrow',16) }}</a>
+   {% endfor %}
+  </div>
+ </section>
+
+ <section class="work-panel" data-work-reveal>
+  <header><h2>{{ 'Pending applications' if org else 'Accepted projects' }}</h2></header>
+  <div class="work-panel-body">
+   {% if org %}
+    {% for item in applications %}
+     {% call quick(item.student_name, item.project_title, 'Review') %}
+      <p>This application is waiting for your decision.</p>
+      <a class="work-button secondary" href="{{ url_for('project_detail',pid=item.project_id,_anchor='applications') }}">Review on project {{ icon('arrow',16) }}</a>
+     {% endcall %}
+    {% else %}<p>No pending applications.</p><a class="work-link" href="{{ url_for('post_project') }}">Post a project {{ icon('arrow',16) }}</a>{% endfor %}
+   {% else %}
+    {% for project in accepted %}
+     <a class="work-row-link" href="{{ url_for('project_detail',pid=project.id) }}"><strong>{{ project.title }}</strong>{{ icon('up',16) }}</a>
+    {% else %}<p>Accepted projects will appear here once an organization reviews your application.</p><a class="work-link" href="{{ explore }}">Discover projects {{ icon('arrow',16) }}</a>{% endfor %}
+   {% endif %}
+  </div>
+ </section>
+
+ <section class="work-panel" data-work-reveal>
+  <header><h2>Open milestones</h2></header>
+  <div class="work-panel-body">
+   {% for milestone in milestones %}
+    {% call quick(milestone.title, 'Due ' ~ milestone.due) %}
+     <p>{{ milestone.project_title }}</p><p>Due <time datetime="{{ milestone.due }}">{{ milestone.due }}</time></p>
+     <a class="work-button secondary" href="{{ url_for('project_detail',pid=milestone.project,_anchor='team') }}">Open project {{ icon('arrow',16) }}</a>
+    {% endcall %}
+   {% else %}
+    <p>{{ 'Open milestones appear when you add them to a project team.' if org else 'Open milestones appear when a team sets deadlines for an accepted project.' }}</p>
+    {% if org and projects %}<a class="work-link" href="{{ url_for('project_detail',pid=projects[0].id) }}">Open {{ projects[0].title }} {{ icon('arrow',16) }}</a>
+    {% elif accepted %}<a class="work-link" href="{{ url_for('project_detail',pid=accepted[0].id) }}">Open {{ accepted[0].title }} {{ icon('arrow',16) }}</a>
+    {% else %}<a class="work-link" href="{{ url_for('post_project') if org else explore }}">{{ 'Post a project' if org else 'Explore projects' }} {{ icon('arrow',16) }}</a>{% endif %}
+   {% endfor %}
+  </div>
+ </section>
+
+ <section class="work-panel" data-work-reveal>
+  <header><h2>{{ 'Work awaiting feedback' if org else 'Recent feedback' }}</h2></header>
+  <div class="work-panel-body">
+   {% for item in work %}
+    {% call quick(item.title, item.project_title, 'View') %}
+     {% if org %}<p>Submitted by {{ item.student_name }}. This deliverable is waiting for feedback.</p>
+     {% else %}<p>Feedback from {{ item.organization }}</p><blockquote>{{ item.feedback }}</blockquote>{% endif %}
+     <a class="work-button secondary" href="{{ url_for('project_detail',pid=item.project,_anchor='deliverables') }}">Open project {{ icon('arrow',16) }}</a>
+    {% endcall %}
+   {% else %}
+    <p>{{ 'Submitted deliverables without feedback will appear here.' if org else 'Feedback from organizations will appear after they review your work.' }}</p>
+    {% if org and projects %}<a class="work-link" href="{{ url_for('project_detail',pid=projects[0].id) }}">Open {{ projects[0].title }} {{ icon('arrow',16) }}</a>
+    {% else %}<a class="work-link" href="{{ url_for('post_project') if org else url_for('portfolio') }}">{{ 'Post a project' if org else 'View your portfolio' }} {{ icon('arrow',16) }}</a>{% endif %}
+   {% endfor %}
+  </div>
+ </section>
+</div>
+{% endblock %}

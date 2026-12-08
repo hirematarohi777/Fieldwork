@@ -1,0 +1,160 @@
+{% extends 'workbench.html' %}
+{% from 'workbench_bits.html' import quick, button %}
+{% block workbench %}
+{% set can_apply = g.user and g.user.role == 'student' and not application %}
+{% set waiting = candidates|selectattr('status','equalto','Pending')|list %}
+{% set accepted = candidates|selectattr('status','equalto','Accepted')|list %}
+{% set next = namespace(label='', anchor='', text='') %}
+{% if owned %}
+ {% if waiting %}{% set next.label = 'Review applications' %}{% set next.anchor='applications' %}{% set next.text='Review the students who have applied to your brief.' %}
+ {% elif accepted and not team %}{% set next.label='Create the team' %}{% set next.anchor='create-team' %}{% set next.text='Accepted students will join when you create the project team.' %}
+ {% elif team %}{% set next.label='Open team workspace' %}{% set next.anchor='team' %}{% set next.text='Track milestones and review student deliverables here.' %}
+ {% else %}{% set next.label='View applications' %}{% set next.anchor='applications' %}{% set next.text='New applications will appear in the review section.' %}{% endif %}
+{% elif member and team %}
+ {% set next.label='Submit a deliverable' %}{% set next.anchor='submit-work' %}{% set next.text='You’re on this team. Share a link to your work when it’s ready.' %}
+{% elif member %}
+ {% set next.text='Your application was accepted. The organization still needs to create the team.' %}
+{% elif application and application.status == 'Pending' %}
+ {% set next.text='Your application is with the organization. Check Workspace for their decision.' %}
+{% elif application %}
+ {% set next.text='The organization declined your application for this project.' %}
+{% elif not g.user %}
+ {% set next.text='Sign in with a student account to send an application.' %}
+{% elif can_apply %}
+ {% set next.text='Tell the organization what interests you and what you can contribute.' %}
+{% else %}
+ {% set next.text='You’re viewing this project from an organization account.' %}
+{% endif %}
+<a class="work-link work-back" href="{{ url_for('discover',_anchor='projects') }}">← Discover projects</a>
+<header class="work-header work-project-header">
+ <div>
+  <p class="work-kicker">{{ project.category }}</p>
+  <h1>{{ project.title }}</h1>
+  <p class="work-byline"><a href="{{ url_for('organization',uid=project.owner) }}">{{ project.organization }}</a><span>{{ icon('clock',16) }} {{ project.duration }}</span></p>
+ </div>
+</header>
+
+<div class="work-project-grid">
+ <section class="work-panel work-brief" aria-labelledby="brief-heading" data-work-reveal>
+  <header><h2 id="brief-heading">Project brief</h2></header>
+  <div class="work-panel-body">
+   <p class="work-pre">{{ project.summary }}</p>
+   <h3>Skills</h3>
+   <div class="work-tags">{% for skill in project.skills.split(',') if skill.strip() %}<span>{{ skill.strip() }}</span>{% endfor %}</div>
+  </div>
+ </section>
+
+ <aside class="work-panel work-next-project" aria-labelledby="project-next-heading" data-work-reveal>
+  <header><h2 id="project-next-heading">What happens next</h2></header>
+  <div class="work-panel-body">
+   {% if application %}<p class="work-status">Application {{ application.status|lower }}</p>{% endif %}
+   <p>{{ next.text }}</p>
+   {% if next.anchor %}
+    <a class="work-button primary" href="#{{ next.anchor }}">{{ next.label }} {{ icon('arrow',16) }}</a>
+   {% elif can_apply %}
+    {% call quick('Apply to this project', '', 'Apply', 'work-apply') %}
+     <p>The organization will review your note. You can track its decision in Workspace. If accepted, you’ll join when the organization creates a team.</p>
+     <form class="work-form" method="post" action="{{ url_for('project_action',pid=project.id,action='apply') }}" data-work-form>
+      {{ csrf() }}
+      <label>Why are you interested?<textarea required name="note" maxlength="2000" rows="4"></textarea></label>
+      {{ button('Send application') }}
+     </form>
+    {% endcall %}
+   {% elif not g.user %}
+    <a class="work-button primary" href="{{ url_for('auth',mode='login') }}">Log in to apply {{ icon('arrow',16) }}</a>
+   {% elif application and application.status == 'Declined' %}
+    <a class="work-button primary" href="{{ url_for('discover',_anchor='projects') }}">Explore projects {{ icon('arrow',16) }}</a>
+   {% else %}
+    <a class="work-button primary" href="{{ url_for('dashboard') }}">Open Workspace {{ icon('arrow',16) }}</a>
+   {% endif %}
+  </div>
+ </aside>
+</div>
+
+{% if owned %}
+<section class="work-panel work-project-section" id="applications" aria-labelledby="applications-heading" data-work-reveal>
+ <header><h2 id="applications-heading">Application review</h2><span class="work-status">{{ waiting|length }} pending</span></header>
+ <div class="work-panel-body">
+  {% for candidate in (waiting + (candidates|rejectattr('status','equalto','Pending')|list)) %}
+  <article class="work-rule-record">
+   <div class="work-record-head"><h3>{{ candidate.name }}</h3><span class="work-status">{{ candidate.status }}</span></div>
+   {% if candidate.skills %}<div class="work-tags">{% for skill in candidate.skills.split(',') if skill.strip() %}<span>{{ skill.strip() }}</span>{% endfor %}</div>{% endif %}
+   {% if candidate.bio %}<p class="work-pre">{{ candidate.bio }}</p>{% endif %}
+   <h4>Application note</h4><p class="work-pre">{{ candidate.note }}</p>
+   {% if candidate.status == 'Pending' %}
+    <form class="work-actions" method="post" action="{{ url_for('project_action',pid=project.id,action='review') }}" data-work-form>
+     {{ csrf() }}<input type="hidden" name="student" value="{{ candidate.student }}">
+     <button class="work-button primary" type="submit" name="decision" value="Accepted" data-work-submit>Accept</button>
+     <button class="work-button secondary" type="submit" name="decision" value="Declined" data-work-submit>Decline</button>
+    </form>
+   {% endif %}
+  </article>
+  {% else %}<p>No applications yet. Check Workspace for new applications.</p>{% endfor %}
+ </div>
+</section>
+{% if not team and accepted %}
+<section class="work-panel work-project-section" id="create-team" aria-labelledby="team-create-heading" data-work-reveal>
+ <header><h2 id="team-create-heading">Create the team</h2></header>
+ <div class="work-panel-body"><p>Accepted students will be able to see milestones and submit their work.</p>
+  <form method="post" class="work-form" action="{{ url_for('project_action',pid=project.id,action='team') }}" data-work-form>
+   {{ csrf() }}<label>Team name<input name="name" required maxlength="100"></label>{{ button('Create team') }}
+  </form>
+ </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if team %}
+<div class="work-grid work-project-section">
+ <section class="work-panel" id="team" aria-labelledby="team-heading" data-work-reveal>
+  <header><h2 id="team-heading">{{ team.name }}</h2></header>
+  <div class="work-panel-body">
+   <p><strong>Team members</strong> {{ members|map(attribute='name')|join(', ') }}</p>
+   <h3>Milestones</h3>
+   {% for milestone in milestones %}
+    <article class="work-rule-record">
+     <div class="work-record-head"><h4>{{ milestone.title }}</h4><span class="work-status">{{ 'Complete' if milestone.done else 'In progress' }}</span></div>
+     <p>Due <time datetime="{{ milestone.due }}">{{ milestone.due }}</time></p>
+     {% if owned and not milestone.done %}
+      <form method="post" action="{{ url_for('project_action',pid=project.id,action='complete') }}" data-work-form>
+       {{ csrf() }}<input name="id" type="hidden" value="{{ milestone.id }}">{{ button('Mark complete','secondary') }}
+      </form>
+     {% endif %}
+    </article>
+   {% else %}<p>No milestones yet.</p>{% endfor %}
+   {% if owned %}
+    <form method="post" class="work-form work-rule-record" action="{{ url_for('project_action',pid=project.id,action='milestone') }}" data-work-form>
+     {{ csrf() }}<label>Milestone<input name="title" required maxlength="100"></label>
+     <label>Due date<input type="date" name="due" required></label>{{ button('Add milestone','secondary') }}
+    </form>
+   {% endif %}
+  </div>
+ </section>
+
+ <section class="work-panel" id="deliverables" aria-labelledby="deliverables-heading" data-work-reveal>
+  <header><h2 id="deliverables-heading">Deliverables</h2></header>
+  <div class="work-panel-body">
+   {% if member %}
+    <form class="work-form" id="submit-work" method="post" action="{{ url_for('project_action',pid=project.id,action='submit') }}" data-work-form>
+     {{ csrf() }}<label>Deliverable title<input name="title" maxlength="100" required></label>
+     <label>Deliverable link<input name="url" type="url" maxlength="1000" required></label>{{ button('Submit deliverable') }}
+    </form>
+   {% endif %}
+   {% for entry in submissions %}
+    <article class="work-rule-record">
+     <h3><a href="{{ entry.url }}" rel="noopener noreferrer">{{ entry.title }} {{ icon('up',15) }}</a></h3>
+     <p>Submitted by {{ entry.name }}</p>
+     {% if entry.feedback and not owned %}<h4>Organization feedback</h4><blockquote>{{ entry.feedback }}</blockquote>{% endif %}
+     {% if owned %}
+      <form class="work-form" method="post" action="{{ url_for('project_action',pid=project.id,action='feedback') }}" data-work-form>
+       {{ csrf() }}<input name="id" type="hidden" value="{{ entry.id }}">
+       <label>Organization feedback<textarea name="feedback" required maxlength="2000" rows="3">{{ entry.feedback }}</textarea></label>{{ button('Save feedback','secondary') }}
+      </form>
+     {% endif %}
+    </article>
+   {% else %}<p>No deliverables submitted yet.</p>{% endfor %}
+  </div>
+ </section>
+</div>
+{% endif %}
+{% endblock %}
