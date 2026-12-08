@@ -1,6 +1,7 @@
 import os
 import secrets
 import sqlite3
+import tempfile
 from contextlib import closing
 from datetime import date
 from pathlib import Path
@@ -12,9 +13,27 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parent
 CATEGORIES = ('Design', 'Development', 'Research', 'Social Impact')
+def resolve_instance():
+    configured = os.environ.get('FIELDWORK_INSTANCE')
+    if configured:
+        path = Path(configured)
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    if not os.environ.get('VERCEL'):
+        path = ROOT / 'instance'
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            if os.access(path, os.W_OK):
+                return path
+        except OSError:
+            pass
+    fallback = Path(tempfile.gettempdir()) / 'fieldwork-instance'
+    fallback.mkdir(parents=True, exist_ok=True)
+    return fallback
+
+
 app = Flask(__name__)
-instance = Path(os.environ.get('FIELDWORK_INSTANCE', ROOT / 'instance'))
-instance.mkdir(parents=True, exist_ok=True)
+instance = resolve_instance()
 secret = instance / 'secret'
 if os.environ.get('FIELDWORK_SECRET'):
     app.secret_key = os.environ['FIELDWORK_SECRET']
@@ -24,14 +43,14 @@ else:
             file.write(secrets.token_hex(32))
     except FileExistsError:
         pass
-    app.secret_key = secret.read_text()
+    app.secret_key = secret.read_text(encoding='utf-8')
 app.config.update(MAX_CONTENT_LENGTH=64 * 1024, SESSION_COOKIE_SAMESITE='Lax',
                   SESSION_COOKIE_SECURE=os.environ.get('FIELDWORK_SECURE_COOKIE') == '1',
                   DATABASE=instance / 'fieldwork.sqlite3')
 
 
 def connect():
-    db = sqlite3.connect(app.config['DATABASE'])
+    db = sqlite3.connect(app.config['DATABASE'], timeout=10)
     db.row_factory = sqlite3.Row
     db.execute('PRAGMA foreign_keys=ON')
     return db
@@ -62,7 +81,7 @@ DEMO = [
 
 def init():
     with closing(connect()) as connection, connection:
-        connection.executescript((ROOT / 'schema.sql').read_text())
+        connection.executescript((ROOT / 'schema.sql').read_text(encoding='utf-8'))
         password = generate_password_hash(secrets.token_urlsafe())
         new_owners = {}
         for name, email in [
